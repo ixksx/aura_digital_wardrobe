@@ -1,0 +1,26 @@
+{% extends 'wardrobe/base.html' %}
+
+{% block title %}Добавить вещь - AURA{% endblock %}
+
+{% block content %}
+<div class="auth-box">
+    <h2>Добавить вещь</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.errors %}
+                    <ul class="field-error-list">
+                        {% for err in field.errors %}
+                            <li>{{ err }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-butter" style="width: 100%;">Сохранить</button>
+    </form>
+</div>
+{% endblock %}

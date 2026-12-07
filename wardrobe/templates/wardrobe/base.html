@@ -1,0 +1,145 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AURA - Цифровой гардероб{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'wardrobe/style.css' %}?v=8">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <a href="{% url 'index' %}" class="brand"><img src="/static/wardrobe/logo.svg"></a>
+
+            <nav class="desktop-nav">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'index' %}">Гардероб</a>
+                    <a href="{% url 'profile' %}">Профиль</a>
+                    {% if user.is_staff or user.is_superuser %}
+                        <a href="/admin/">Админ-панель</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'index' %}">Главная</a>
+                {% endif %}
+            </nav>
+
+            <div class="desktop-actions">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'add_item' %}" class="btn nav-accent-btn">
+                        <i data-lucide="plus" class="icon-svg"></i>
+                        <span>Добавить вещь</span>
+                    </a>
+                    <form action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="link-btn">Выйти ({{ user.username }})</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn-outline">Войти</a>
+                    <a href="{% url 'register' %}" class="btn nav-accent-btn">Зарегистрироваться</a>
+                {% endif %}
+            </div>
+
+            <button type="button" class="burger-btn" id="burgerBtn" aria-label="Меню" aria-expanded="false">
+                <span class="burger-lines">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+        </div>
+    </header>
+
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <aside class="side-drawer" id="sideDrawer" aria-hidden="true">
+        <nav class="side-drawer-nav">
+            {% if user.is_authenticated %}
+                <a href="{% url 'index' %}">Гардероб</a>
+                <a href="{% url 'profile' %}">Профиль</a>
+                {% if user.is_staff or user.is_superuser %}
+                    <a href="/admin/">Админ-панель</a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'index' %}">Главная</a>
+            {% endif %}
+        </nav>
+
+        <div class="side-drawer-actions">
+            {% if user.is_authenticated %}
+                <a href="{% url 'add_item' %}" class="btn mobile-add-btn">
+                    <i data-lucide="plus" class="icon-svg"></i>
+                    <span>Добавить вещь</span>
+                </a>
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="link-btn">Выйти ({{ user.username }})</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn-outline">Войти</a>
+                <a href="{% url 'register' %}" class="btn btn-graphite">Зарегистрироваться</a>
+            {% endif %}
+        </div>
+    </aside>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-col">
+                <a href="{% url 'index' %}" class="brand"><img src="/static/wardrobe/logo.svg"></a>
+                <p>Цифровой гардероб для учёта одежды, брендов, цветов и удобного доступа с любого устройства.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Коммерческая информация</h4>
+                <p>ООО «АУРА Диджитал»</p>
+                <p>ИНН 7701234567</p>
+                <p>Базовый доступ к сервису - бесплатно</p>
+            </div>
+            <div class="footer-col">
+                <h4>Контакты</h4>
+                <p>Почта: hello@aura-wardrobe.ru</p>
+                <p>Поддержка: пн–вс, 09:00–21:00</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 АУРА. Все права защищены.</span>
+            <span>Веб-приложение «Цифровой гардероб»</span>
+        </div>
+    </footer>
+
+    <script>
+        const burgerBtn = document.getElementById('burgerBtn');
+        const sideDrawer = document.getElementById('sideDrawer');
+        const drawerBackdrop = document.getElementById('drawerBackdrop');
+
+        function setDrawerState(open) {
+            if (!burgerBtn || !sideDrawer || !drawerBackdrop) return;
+            burgerBtn.classList.toggle('is-open', open);
+            sideDrawer.classList.toggle('open', open);
+            drawerBackdrop.classList.toggle('open', open);
+            burgerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            sideDrawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+        }
+
+        if (burgerBtn) {
+            burgerBtn.addEventListener('click', function () {
+                const isOpen = !sideDrawer.classList.contains('open');
+                setDrawerState(isOpen);
+            });
+        }
+
+        if (drawerBackdrop) {
+            drawerBackdrop.addEventListener('click', function () {
+                setDrawerState(false);
+            });
+        }
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>

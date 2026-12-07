@@ -1,0 +1,312 @@
+{% extends 'wardrobe/base.html' %}
+{% load static %}
+
+{% block title %}AURA - Цифровой гардероб{% endblock %}
+
+{% block content %}
+{% if not user.is_authenticated %}
+    <section class="hero-banner">
+        <div>
+            <span class="hero-tag">ЦИФРОВОЙ ГАРДЕРОБ AURA</span>
+            <h1>Управляйте гардеробом легко в любое время и с любого устройства</h1>
+            <p>
+                «АУРА» помогает навести порядок в шкафу, хранить фотографии вещей в одном месте, фиксировать
+                бренд, цвет и цену каждой позиции, отмечать надевания и отслеживать окупаемость гардероба в профиле.
+            </p>
+            <div class="hero-buttons">
+                <a href="{% url 'login' %}" class="btn-outline">Навести порядок</a>
+            </div>
+        </div>
+
+        <div class="hero-photo-slot">
+            <div class="hero-photo-label"><img src="/static/wardrobe/banner.png"></div>
+        </div>
+    </section>
+
+    <section class="section-block">
+        <h2 class="section-title">Преимущества сервиса «AURA»</h2>
+        <p class="section-subtitle">Ключевые метрики и возможности для порядка в гардеробе</p>
+
+        <div class="benefits-grid">
+            <article class="benefit-card">
+                <div class="stat-num-badge">ЦЕНА / НОСКА</div>
+                <h3>Стоимость одной носки</h3>
+                <p>Отмечайте, когда надели вещь, и смотрите, как снижается стоимость одной носки и какие позиции уже окупились.</p>
+            </article>
+            <article class="benefit-card">
+                <div class="stat-num-badge">5 КАТЕГОРИЙ</div>
+                <h3>Учёт брендов, цветов и цен</h3>
+                <p>Аксессуары, верхняя одежда, верх, низ и обувь — сохраняйте бренд, цвет и цену каждой позиции.</p>
+            </article>
+            <article class="benefit-card">
+                <div class="stat-num-badge">ВСЕГДА ПОД РУКОЙ</div>
+                <h3>Удобная мобильная версия</h3>
+                <p>Адаптивный интерфейс, который позволяет пользоваться приложением 24/7 с мобильного телефона.</p>
+            </article>
+            <article class="benefit-card">
+                <div class="stat-num-badge">24 ЧАСА АНАЛИТИКИ</div>
+                <h3>Статистика использования</h3>
+                <p>Отслеживайте процент носимого гардероба, самые носимые вещи и позиции без надеваний.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="section-block">
+        <h2 class="section-title">Как устроена работа с приложением</h2>
+        <p class="section-subtitle">Три простых шага для ведения цифрового гардероба</p>
+
+        <div class="info-columns">
+            <div class="info-box">
+                <div class="stat-num-badge">ШАГ 01</div>
+                <h3>Создание личного каталога</h3>
+                <p>Зарегистрируйтесь и добавляйте вещи с фото, брендом, цветом и ценой.</p>
+            </div>
+            <div class="info-box">
+                <div class="stat-num-badge">ШАГ 02</div>
+                <h3>Отметка надеваний</h3>
+                <p>Нажимайте «Надела» в карточке — счётчик вырастет, а если нажали случайно, можно сразу отменить.</p>
+            </div>
+            <div class="info-box">
+                <div class="stat-num-badge">ШАГ 03</div>
+                <h3>Аналитика в профиле</h3>
+                <p>Смотрите общую стоимость гардероба, среднюю стоимость носки и круговую диаграмму категорий.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-block">
+        <h2 class="section-title">Категории одежды в «AURA»</h2>
+        <p class="section-subtitle">Весь гардероб делится на пять базовых разделов</p>
+
+        <div class="home-categories-grid">
+            {% for code, name in categories %}
+                <div class="home-category-card">
+                    <span class="home-category-num">0{{ forloop.counter }}</span>
+                    <div class="home-category-icon-wrap" aria-hidden="true">
+                        {% if code == 'accessories' %}
+                            <i data-lucide="gem" class="category-icon-svg"></i>
+                        {% elif code == 'outerwear' %}
+                            <svg class="category-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M9 3h6l1 3 4 3-2 4-1-1v9H7v-9l-1 1-2-4 4-3 1-3z"></path>
+                                <path d="M12 6v15"></path>
+                                <path d="M9 3l3 3 3-3"></path>
+                            </svg>
+                        {% elif code == 'top' %}
+                            <i data-lucide="shirt" class="category-icon-svg"></i>
+                        {% elif code == 'bottom' %}
+                            <svg class="category-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 3h12l1.5 18H13.5L12 9.5 10.5 21H4.5L6 3z"></path>
+                                <path d="M6.5 7.5h11"></path>
+                                <path d="M12 3v6.5"></path>
+                            </svg>
+                        {% elif code == 'shoes' %}
+                            <i data-lucide="footprints" class="category-icon-svg"></i>
+                        {% else %}
+                            <i data-lucide="tag" class="category-icon-svg"></i>
+                        {% endif %}
+                    </div>
+                    <div class="home-category-name">{{ name }}</div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% else %}
+    <div class="categories">
+        <a href="?q={{ current_query }}&sort={{ current_sort }}"
+           class="cat-badge {% if not current_category %}active{% endif %}">Все</a>
+        {% for code, name in categories %}
+            <a href="?category={{ code }}&q={{ current_query }}&sort={{ current_sort }}"
+               class="cat-badge {% if current_category == code %}active{% endif %}">
+                {{ name }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <div class="toolbar-row">
+        <form method="get" class="tool-box">
+            {% if current_category %}
+                <input type="hidden" name="category" value="{{ current_category }}">
+            {% endif %}
+            {% if current_sort %}
+                <input type="hidden" name="sort" value="{{ current_sort }}">
+            {% endif %}
+            <input type="text" name="q" placeholder="Поиск по названию, бренду или цвету..." value="{{ current_query }}">
+            <button type="submit" class="btn">Найти</button>
+        </form>
+
+        <form method="get" class="tool-box">
+            {% if current_category %}
+                <input type="hidden" name="category" value="{{ current_category }}">
+            {% endif %}
+            {% if current_query %}
+                <input type="hidden" name="q" value="{{ current_query }}">
+            {% endif %}
+            <select name="sort" onchange="this.form.submit()">
+                <option value="-created_at" {% if current_sort == '-created_at' %}selected{% endif %}>Сначала новые</option>
+                <option value="created_at" {% if current_sort == 'created_at' %}selected{% endif %}>Сначала старые</option>
+                <option value="title" {% if current_sort == 'title' %}selected{% endif %}>По названию (А–Я)</option>
+                <option value="-title" {% if current_sort == '-title' %}selected{% endif %}>По названию (Я–А)</option>
+                <option value="brand" {% if current_sort == 'brand' %}selected{% endif %}>По бренду (А–Я)</option>
+                <option value="-brand" {% if current_sort == '-brand' %}selected{% endif %}>По бренду (Я–А)</option>
+                <option value="price" {% if current_sort == 'price' %}selected{% endif %}>По цене (сначала дешевле)</option>
+                <option value="-price" {% if current_sort == '-price' %}selected{% endif %}>По цене (сначала дороже)</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="grid">
+        {% for item in items %}
+            <article class="card" data-item-id="{{ item.id }}">
+                <div>
+                    <div class="photo-wrapper">
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}" alt="{{ item.title }}">
+                        {% else %}
+                            <div class="card-no-photo">Без фото</div>
+                        {% endif %}
+                        <span class="photo-category-badge">{{ item.get_category_display|default:"Без категории" }}</span>
+                    </div>
+
+                    <div class="card-body">
+                        <div>
+                            <div class="card-title">{{ item.title|default:"Без названия" }}</div>
+                            {% if item.brand %}
+                                <div class="card-brand">Бренд: {{ item.brand }}</div>
+                            {% endif %}
+                            {% if item.color %}
+                                <div class="card-meta">Цвет: {{ item.color }}</div>
+                            {% endif %}
+                            <div class="card-meta">
+                                Цена: {% if item.price is not None %}{{ item.price }} ₽{% else %}0{% endif %}
+                            </div>
+                            <div class="card-meta">
+                                Надето раз: <strong class="js-wear-count">{{ item.wear_count_display }}</strong>
+                            </div>
+
+                            {% if item.wear_status == 'good' %}
+                                <div class="cpw-pill cpw-good js-cpw-pill">За носку: {{ item.cost_per_wear }} ₽</div>
+                            {% elif item.wear_status == 'expensive' %}
+                                <div class="cpw-pill cpw-expensive js-cpw-pill">За носку: {{ item.cost_per_wear }} ₽</div>
+                            {% else %}
+                                <div class="cpw-pill cpw-none js-cpw-pill">За носку: 0</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="card-bottom-row">
+                            <div class="card-left-actions">
+                                <a href="{% url 'edit_item' item.id %}" class="btn-edit-sm" title="Редактировать вещь">
+                                    <i data-lucide="pencil" class="icon-svg"></i>
+                                </a>
+
+                                <form action="{% url 'delete_item' item.id %}" method="post" style="display: inline-flex;"
+                                    onsubmit="return confirm('Удалить вещь?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-delete-sm" title="Удалить вещь">
+                                        <i data-lucide="trash-2" class="icon-svg"></i>
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="card-right-wear">
+                                <form action="{% url 'wear_item' item.id %}" method="post" class="js-wear-form" style="display: inline-flex;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="btn-wear-corner" title="Отметить вещь надетой">
+                                        <span>Надеть</span>
+                                    </button>
+                                </form>
+
+                                <form action="{% url 'unwear_item' item.id %}" method="post" class="js-unwear-form"
+                                    style="display: {% if item.wear_count_display > 0 %}inline-flex{% else %}none{% endif %};">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="btn-unwear-corner" title="Убрать последнюю отметку надевания">Убрать</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        {% empty %}
+            <p class="card-meta">Вещей пока нет. Нажмите «Добавить вещь», чтобы заполнить гардероб.</p>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination" aria-label="Навигация по страницам">
+            {% if page_obj.has_previous %}
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&category={{ current_category }}&q={{ current_query }}&sort={{ current_sort }}">Назад</a>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="page-link active">{{ num }}</span>
+                {% else %}
+                    <a class="page-link" href="?page={{ num }}&category={{ current_category }}&q={{ current_query }}&sort={{ current_sort }}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&category={{ current_category }}&q={{ current_query }}&sort={{ current_sort }}">Вперёд</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endif %}
+<script>
+    (function () {
+        function updateCardUI(card, data) {
+            const countEl = card.querySelector('.js-wear-count');
+            const pillEl = card.querySelector('.js-cpw-pill');
+            const unwearForm = card.querySelector('.js-unwear-form');
+
+            if (countEl) {
+                countEl.textContent = data.wear_count;
+            }
+
+            if (pillEl) {
+                pillEl.classList.remove('cpw-good', 'cpw-expensive', 'cpw-none');
+                if (data.wear_status === 'good') {
+                    pillEl.classList.add('cpw-good');
+                    pillEl.textContent = `За носку: ${data.cost_per_wear} ₽`;
+                } else if (data.wear_status === 'expensive') {
+                    pillEl.classList.add('cpw-expensive');
+                    pillEl.textContent = `За носку: ${data.cost_per_wear} ₽`;
+                } else {
+                    pillEl.classList.add('cpw-none');
+                    pillEl.textContent = 'За носку: —';
+                }
+            }
+
+            if (unwearForm) {
+                unwearForm.style.display = data.wear_count > 0 ? 'inline-flex' : 'none';
+            }
+        }
+
+        document.querySelectorAll('.js-wear-form, .js-unwear-form').forEach(function (form) {
+            form.addEventListener('submit', async function (event) {
+                event.preventDefault();
+                const card = form.closest('.card');
+                const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRFToken': csrfInput ? csrfInput.value : '',
+                        },
+                        body: new FormData(form),
+                    });
+                    if (!response.ok) return;
+                    const data = await response.json();
+                    if (data.ok && card) {
+                        updateCardUI(card, data);
+                    }
+                } catch (err) {
+                    console.error('Ошибка обновления отметки надевания:', err);
+                }
+            });
+        });
+    })();
+</script>
+{% endblock %}

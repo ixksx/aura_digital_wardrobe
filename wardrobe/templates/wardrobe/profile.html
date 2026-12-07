@@ -1,0 +1,135 @@
+{% extends 'wardrobe/base.html' %}
+
+{% block title %}Профиль - AURA{% endblock %}
+
+{% block content %}
+<section class="profile-top-card">
+    <div class="user-profile-stack">
+        {% if profile.avatar %}
+            <img src="{{ profile.avatar.url }}" alt="Аватар {{ user.username }}" class="avatar-large-img">
+        {% else %}
+            <div class="avatar-large-placeholder">{{ user.username|slice:":1"|upper }}</div>
+        {% endif %}
+
+        <div>
+            <h2 style="color: var(--burgundy); margin-bottom: 4px;">{{ user.username }}</h2>
+            <div class="card-meta" >
+                Email: {{ user.email|default:"не указан" }}
+            </div>
+            <div class="card-meta">
+                Вещей в гардеробе: {{ total_items_count }}
+            </div>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.errors %}
+                    <ul class="field-error-list">
+                        {% for err in field.errors %}
+                            <li>{{ err }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <div class="save-profile">
+            <button type="submit" class="btn btn-butter">Сохранить профиль</button>
+        </div>
+    </form>
+</section>
+
+<section class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Общая стоимость гардероба</div>
+        <div class="kpi-value">{{ total_wardrobe_cost }} ₽</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Средняя стоимость одной носки</div>
+        <div class="kpi-value">
+            {% if avg_cost_per_wear is not None %}
+                {{ avg_cost_per_wear }} ₽
+            {% else %}
+                0
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="analytics-card">
+    <h3>Статистика использования</h3>
+    <p class="section-subtitle">
+        Реально носится гардероба: <strong>{{ active_percent }}%</strong>
+        ({{ worn_items_total_count }} из {{ total_items_count }} вещей отмечены надетыми)
+    </p>
+
+    <div class="two-col-stats">
+        <div class="sub-panel">
+            <h4>Самые носимые вещи</h4>
+            <ul class="analytics-list">
+                {% for item in most_worn_1d %}
+                    <li>
+                        <span>{{ item.title|default:"Без названия" }}</span>
+                        <span class="cpw-pill cpw-good">{{ item.worn_1d_count }} раз</span>
+                    </li>
+                {% empty %}
+                    <li class="card-meta">За последний день отметок о надевании пока нет.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="sub-panel">
+            <h4>Вещи, которые не носятся</h4>
+            <ul class="analytics-list">
+                {% for item in not_worn_1d %}
+                    <li>
+                        <span>{{ item.title|default:"Без названия" }}</span>
+                        <span class="cpw-pill cpw-none">0 раз</span>
+                    </li>
+                {% empty %}
+                    <li class="card-meta">Все вещи были отмечены за последний день.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="analytics-card">
+    <h3>Распределение по категориям</h3>
+    <p class="section-subtitle">{{ dominant_msg }}</p>
+
+    <div class="chart-layout">
+        <svg width="180" height="180" viewBox="0 0 180 180" aria-label="Круговая диаграмма всех категорий">
+            <circle cx="90" cy="90" r="64" fill="none" stroke="#EAE6E1" stroke-width="24"></circle>
+
+            {% for seg in category_chart_segments %}
+                {% if seg.dash_len > 0 %}
+                    <circle cx="90" cy="90" r="64" fill="none"
+                            stroke="{{ seg.color }}" stroke-width="24"
+                            stroke-dasharray="{{ seg.dash_len }} {{ circumference }}"
+                            stroke-dashoffset="{{ seg.dash_offset }}"
+                            transform="rotate(-90 90 90)"></circle>
+                {% endif %}
+            {% endfor %}
+
+            <text x="90" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#4C071A">
+                {{ total_items_count }} шт.
+            </text>
+        </svg>
+
+        <div class="legend-list">
+            {% for seg in category_chart_segments %}
+                <div class="legend-item">
+                    <span class="legend-dot" style="background-color: {{ seg.color }};"></span>
+                    <span><strong>{{ seg.label }}:</strong> {{ seg.count }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}
