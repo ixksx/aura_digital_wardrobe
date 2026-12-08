@@ -343,14 +343,19 @@ def profile_view(request):
         })
         running_offset += seg_len
 
-    bottom_count = counts_by_cat.get('bottom', 0)
-    outerwear_count = counts_by_cat.get('outerwear', 0)
-    if bottom_count > outerwear_count:
-        dominant_msg = 'В гардеробе больше низа, чем верхней одежды'
-    elif outerwear_count > bottom_count:
-        dominant_msg = 'В гардеробе больше верхней одежды, чем низа'
+    if chart_total == 0:
+        dominant_msg = 'В гардеробе пока нет вещей'
     else:
-        dominant_msg = 'Количество низа и верхней одежды одинаковое'
+        max_count = max(counts_by_cat.values())
+        leaders = [
+            label.lower()
+            for code, label in category_order
+            if counts_by_cat[code] == max_count
+        ]
+        if len(leaders) == 1:
+            dominant_msg = f'Больше всего вещей в категории: {leaders[0]} ({max_count} шт.)'
+        else:
+            dominant_msg = f'Больше всего вещей в категориях: {", ".join(leaders)} (по {max_count} шт.)'
 
     context = {
         'profile': profile,
